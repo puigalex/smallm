@@ -404,8 +404,14 @@ mod tests {
         let r = permission_request(&call);
         assert_eq!(r.tool, "read_file");
         assert!(!r.write);
-        assert_eq!(r.target, Some(PathBuf::from("/tmp/x.txt")));
-        assert_eq!(r.grant_dir, Some(PathBuf::from("/tmp")));
+        assert_eq!(
+            r.target,
+            Some(perms::canonical_target(&PathBuf::from("/tmp/x.txt")))
+        );
+        assert_eq!(
+            r.grant_dir,
+            Some(perms::canonical_target(&PathBuf::from("/tmp")))
+        );
         assert!(r.summary.contains("/tmp/x.txt"));
         assert!(r.preview.is_none());
     }
@@ -422,7 +428,10 @@ mod tests {
         };
         let r = permission_request(&call);
         assert!(r.write);
-        assert_eq!(r.grant_dir, Some(PathBuf::from("/tmp")));
+        assert_eq!(
+            r.grant_dir,
+            Some(perms::canonical_target(&PathBuf::from("/tmp")))
+        );
         assert!(r.summary.contains("/tmp/x.txt"));
         assert!(r.summary.contains("bytes"));
         let p = r.preview.unwrap();
@@ -503,7 +512,7 @@ mod tests {
             match ev {
                 AgentEvent::AskPermission { request, reply } => {
                     assert_eq!(request.tool, "list_dir");
-                    assert_eq!(request.grant_dir, Some(dir.clone()));
+                    assert_eq!(request.grant_dir, Some(perms::canonical_target(&dir)));
                     let _ = reply.send(Decision::Once);
                     events.push("ask".to_string());
                 }
@@ -587,7 +596,7 @@ mod tests {
                     assert!(request.preview.is_some());
                     assert_eq!(
                         request.grant_dir,
-                        Some(target.parent().unwrap().to_path_buf())
+                        Some(perms::canonical_target(target.parent().unwrap()))
                     );
                     let _ = reply.send(Decision::Once);
                 }

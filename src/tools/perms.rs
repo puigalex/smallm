@@ -219,7 +219,10 @@ mod tests {
     fn canonical_target_normalizes_missing_paths() {
         let d = temp_dir("canon");
         let p = d.join("a").join("..").join("b.txt");
-        assert_eq!(canonical_target(&p), d.join("b.txt"));
+        assert_eq!(
+            canonical_target(&p),
+            d.canonicalize().unwrap().join("b.txt")
+        );
         // Existente: canonicalize real (resuelve symlinks).
         let f = d.join("real.txt");
         fs::write(&f, "x").unwrap();
